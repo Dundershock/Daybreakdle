@@ -294,8 +294,8 @@
     "composure": 5,
     "repair": 6,
     "healing": 4,
-    "skill": 1,
-    "technique": 10,
+    "skill": 3,
+    "technique": 8,
     "image": "YvonneFace.png"
   },
   {
@@ -1123,7 +1123,7 @@
     "speed": 9,
     "stamina": 8,
     "stealth": 2,
-    "composure": 10,
+    "composure": 5,
     "repair": 2,
     "healing": 5,
     "skill": 3,
@@ -1142,5 +1142,31 @@
     "skill": 8,
     "technique": 2,
     "image": "PetroFace.png"
+  },
+  {
+    "name": "Aputik Molina",
+    "class": "Looper",
+    "speed": 8,
+    "stamina": 6,
+    "stealth": 2,
+    "composure": 8,
+    "repair": 4,
+    "healing": 5,
+    "skill": 4,
+    "technique": 3,
+    "image": "AputikFace.png"
+  },
+  {
+    "name": "Loredana Vasile",
+    "class": "Genrusher",
+    "speed": 6,
+    "stamina": 4,
+    "stealth": 7,
+    "composure": 5,
+    "repair": 8,
+    "healing": 6,
+    "skill": 8,
+    "technique": 7,
+    "image": "LoredanaFace.png"
   }
 ]
