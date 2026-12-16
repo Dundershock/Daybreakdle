@@ -4,6 +4,7 @@ let targetSurvivor = null;
 let gameOver = false;
 let guessCount = 0;
 let gameMode = localStorage.getItem("gameMode") || "daily";
+let isMuted = localStorage.getItem("daybreakdle-muted") === "true";
 
 // Audio
 const sounds = {
@@ -13,6 +14,7 @@ const sounds = {
 };
 
 function playSound(name) {
+  if (isMuted) return;
   if (name === "reveal") {
     sounds.reveal.cloneNode().play().catch(() => {});
   } else {
@@ -21,7 +23,20 @@ function playSound(name) {
   }
 }
 
-// Schema
+function toggleMute() {
+  isMuted = !isMuted;
+  localStorage.setItem("daybreakdle-muted", isMuted);
+  updateMuteButton();
+}
+
+function updateMuteButton() {
+  const btn = document.getElementById("mute-btn");
+  if (!btn) return;
+  btn.textContent = isMuted ? "🔇" : "🔊";
+  btn.setAttribute("aria-label", isMuted ? "Unmute sound" : "Mute sound");
+  btn.classList.toggle("muted", isMuted);
+}
+
 const columns = [
   { key: "speed",     type: "stat" },
   { key: "stamina",   type: "stat" },
@@ -165,15 +180,23 @@ function clearBoard() {
 }
 
 // Autocompleting survivor searches
-function updateSuggestions() {
-  const input = document.getElementById("guess-input").value.toLowerCase();
-  const suggestions = document.getElementById("suggestions");
-  suggestions.innerHTML = "";
-  if (!input) return;
+let activeSuggestionIndex = -1;
 
-  const matches = survivors
+function getSuggestionMatches() {
+  const input = document.getElementById("guess-input").value.toLowerCase();
+  if (!input) return [];
+  return survivors
     .filter(s => s.name.toLowerCase().includes(input) && !guessedNames.has(s.name.toLowerCase()))
     .sort((a, b) => b.name.toLowerCase().startsWith(input) - a.name.toLowerCase().startsWith(input));
+}
+
+function updateSuggestions() {
+  activeSuggestionIndex = -1;
+  const suggestions = document.getElementById("suggestions");
+  suggestions.innerHTML = "";
+
+  const matches = getSuggestionMatches();
+  if (!matches.length) return;
 
   matches.forEach(survivor => {
     const li = document.createElement("li");
@@ -188,9 +211,10 @@ function updateSuggestions() {
     span.textContent = survivor.name;
 
     li.append(img, span);
-    li.addEventListener("click", () => {
+    li.addEventListener("mousedown", (e) => {
+      e.preventDefault();
       document.getElementById("guess-input").value = survivor.name;
-      suggestions.innerHTML = "";
+      clearSuggestions();
     });
     suggestions.appendChild(li);
   });
@@ -199,6 +223,47 @@ function updateSuggestions() {
 function clearSuggestions() {
   const suggestions = document.getElementById("suggestions");
   if (suggestions) suggestions.innerHTML = "";
+  activeSuggestionIndex = -1;
+}
+
+function setActiveSuggestion(index) {
+  const items = document.querySelectorAll("#suggestions .suggestion-item");
+  if (!items.length) return;
+
+  // Wrap around in both directions
+  if (index < 0) index = items.length - 1;
+  if (index >= items.length) index = 0;
+
+  items.forEach(item => item.classList.remove("active-suggestion"));
+  items[index].classList.add("active-suggestion");
+  items[index].scrollIntoView({ block: "nearest" });
+  activeSuggestionIndex = index;
+}
+
+function handleGuessInputKeydown(e) {
+  const items = document.querySelectorAll("#suggestions .suggestion-item");
+
+  if (e.key === "ArrowDown") {
+    if (!items.length) return;
+    e.preventDefault();
+    setActiveSuggestion(activeSuggestionIndex + 1);
+  } else if (e.key === "ArrowUp") {
+    if (!items.length) return;
+    e.preventDefault();
+    setActiveSuggestion(activeSuggestionIndex - 1);
+  } else if (e.key === "Enter") {
+    if (activeSuggestionIndex >= 0 && items[activeSuggestionIndex]) {
+      e.preventDefault();
+      const name = items[activeSuggestionIndex].querySelector("span").textContent;
+      document.getElementById("guess-input").value = name;
+      clearSuggestions();
+      submitGuess();
+    } else {
+      submitGuess();
+    }
+  } else if (e.key === "Escape") {
+    clearSuggestions();
+  }
 }
 
 // Game logic
@@ -215,7 +280,7 @@ function checkGuess(guessName, isRestoring = false) {
   const row = document.createElement("div");
   row.className = isRestoring ? "row" : "row new-row";
 
-  // Name cell with portrait
+  // The name cell with portrait
   const nameCell = document.createElement("div");
   nameCell.className = "cell name-cell";
   const portrait = document.createElement("img");
@@ -268,7 +333,7 @@ function checkGuess(guessName, isRestoring = false) {
       updateDailyResult();
     }
 
-    // Staggered reveal sound — one tick per cell (10 cells total: name + 9 columns)
+    // Staggering the reveal sound
     [0, 150, 300, 450, 600, 750, 900, 1050, 1200, 1350].forEach(delay => {
       setTimeout(() => playSound("reveal"), delay);
     });
@@ -288,7 +353,6 @@ function checkGuess(guessName, isRestoring = false) {
         updateDailyUI();
       }
       playSound("win");
-      // BUG FIX: "1 guesses" → "1 guess"
       const guessWord = guessCount === 1 ? "guess" : "guesses";
       document.getElementById("win-text").innerHTML =
         `The survivor was <b>${targetSurvivor.name}</b>.<br>You got it in <b>${guessCount}</b> ${guessWord}!!`;
@@ -301,7 +365,7 @@ function submitGuess() {
   if (gameOver) return;
   const input = document.getElementById("guess-input");
   const guessName = input.value.trim();
-  if (!guessName) return; // check before playing sound
+  if (!guessName) return; 
   playSound("guess");
   checkGuess(guessName);
   input.value = "";
@@ -349,7 +413,7 @@ function switchMode(mode) {
   }, 300);
 }
 
-// Init
+// Initialization
 async function loadData() {
   try {
     const response = await fetch("survivors.json");
@@ -378,13 +442,14 @@ async function loadData() {
 document.getElementById("guess-btn").addEventListener("click", submitGuess);
 
 const guessInput = document.getElementById("guess-input");
-guessInput.addEventListener("keydown", e => { if (e.key === "Enter") submitGuess(); });
+guessInput.addEventListener("keydown", handleGuessInputKeydown);
 guessInput.addEventListener("input", updateSuggestions);
 guessInput.addEventListener("focus", updateSuggestions);
 guessInput.addEventListener("blur", () => setTimeout(clearSuggestions, 150));
 
 document.getElementById("daily-btn").addEventListener("click", () => switchMode("daily"));
 document.getElementById("freeplay-btn").addEventListener("click", () => switchMode("freeplay"));
+document.getElementById("mute-btn").addEventListener("click", toggleMute);
 
 window.addEventListener("load", () => document.getElementById("page").classList.add("loaded"));
 
@@ -393,5 +458,6 @@ randomizeBackground();
 cleanupOldDailyKeys();
 loadData();
 updateModeButtons();
+updateMuteButton();
 setInterval(updateDailyTimer, 1000);
 updateDailyTimer();
