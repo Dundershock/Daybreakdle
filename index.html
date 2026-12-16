@@ -17,14 +17,17 @@
   <meta property="og:type" content="website" />
 </head>
 <body>
-  <div id="page">
+  <header id="top-bar">
     <img src="assets/images/daybreakdle.png" alt="Daybreakdle" id="logo">
-    <p>Guess the survivor! Each box will tell you if you need higher or lower in a stat, or if it's incorrect/correct.</p>
-
     <div id="mode-selector">
       <button id="daily-btn">Daily</button>
       <button id="freeplay-btn">Free Play</button>
+      <button id="mute-btn" aria-label="Mute sound">🔊</button>
     </div>
+  </header>
+
+  <div id="page">
+    <p>Guess the survivor! Each box will tell you if you need higher or lower in a stat, or if it's incorrect/correct.</p>
 
     <div id="daily-timer"></div>
     <div id="daily-result"></div>
