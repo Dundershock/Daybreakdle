@@ -11,7 +11,8 @@ body {
   text-align: center;
   color: white;
   font-size: 17px;
-  margin: 20px 10px;
+  margin: 0 10px 20px;
+  padding-top: 80px;
   
   opacity: 0;
   transform: translateY(10px);
@@ -23,9 +24,33 @@ body {
   transform: translateY(0);
 }
 
+/* Top bar */
+#top-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 60px;
+  box-sizing: border-box;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(transparent -30%, #000000e6);
+  border-bottom: 2px solid white;
+  z-index: 900;
+}
+
 #logo {
-  max-width: 350px;
-  width: 100%;
+  height: 44px;
+  width: auto;
+  max-width: 50%;
+  object-fit: contain;
+}
+
+#mode-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 #guess-btn {
@@ -181,8 +206,13 @@ body {
   text-align: left;
 }
 
-#suggestions li:hover {
+#suggestions li:hover,
+#suggestions li.active-suggestion {
   background: #383838e6;
+}
+
+#suggestions li.active-suggestion {
+  outline: 1px solid #EFB645;
 }
 
 #suggestions li .suggestion-image {
@@ -300,7 +330,16 @@ body {
 }
 
 #mode-selector button {
-  margin-bottom: 5px;
+  margin: 0;
+}
+
+#mute-btn {
+  width: 40px;
+  padding: 8px 0 !important;
+}
+
+#mute-btn.muted {
+  opacity: 0.6;
 }
 
 .win-screen-content button:hover,
@@ -348,4 +387,13 @@ body {
 .footer img:hover {
   filter: drop-shadow(0 0 8px #ffffff5e);
   transform: rotate(9deg)
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  #top-bar { padding: 0 10px; height: 54px; }
+  #logo { height: 34px; }
+  #mode-selector button { padding: 6px 9px; font-size: 13px; }
+  #mute-btn { width: 34px; }
+  #page { padding-top: 70px; }
 }
