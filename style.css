@@ -29,15 +29,21 @@ body {
   position: fixed;
   top: 0; left: 0; right: 0;
   height: 60px;
+  padding: 0 15px;
   box-sizing: border-box;
-  padding: 0 20px;
+  background: linear-gradient(transparent -30%, #000000e6);
+  border-bottom: 2px solid white;
+  z-index: 900;
+}
+
+.top-bar-content {
+  height: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: linear-gradient(transparent -30%, #000000e6);
-  border-bottom: 2px solid white;
-  z-index: 900;
 }
 
 #logo {
@@ -51,6 +57,18 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+#mode-selector button {
+  margin: 0;
+}
+
+#mute-btn {
+  width: 40px;
+}
+
+#mute-btn.muted {
+  opacity: 0.6;
 }
 
 #guess-btn {
@@ -329,19 +347,6 @@ body {
   margin-top: 12px;
 }
 
-#mode-selector button {
-  margin: 0;
-}
-
-#mute-btn {
-  width: 40px;
-  padding: 8px 0 !important;
-}
-
-#mute-btn.muted {
-  opacity: 0.6;
-}
-
 .win-screen-content button:hover,
 #mode-selector button:hover {
   transform: scaleX(1.025);
@@ -391,7 +396,7 @@ body {
 
 /* Mobile */
 @media (max-width: 520px) {
-  #top-bar { padding: 0 10px; height: 54px; }
+  #top-bar { padding: 0 10px; height: 45px; }
   #logo { height: 34px; }
   #mode-selector button { padding: 6px 9px; font-size: 13px; }
   #mute-btn { width: 34px; }
